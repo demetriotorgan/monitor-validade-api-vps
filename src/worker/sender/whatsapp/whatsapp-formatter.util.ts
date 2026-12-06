@@ -1,5 +1,5 @@
 import { parseISO, format } from 'date-fns';
-import type { IValidade } from '../../../types/validade.types.js';
+import type { IValidade, IValidadeComStatus } from '../../../types/validade.types.js';
 
 export const LIMITE_POR_SECAO = 5;
 
@@ -67,7 +67,19 @@ export function formatarSecao(
  * Classifica e gera os textos das seções do boletim diário preventivo.
  * Produtos com status 'vencido' são intencionalmente ignorados neste fluxo.
  */
-export function classificarEFormatarBoletim(pendentes: IValidade[]): ResumoBoletim {
+export function classificarEFormatarBoletim(pendentes: IValidadeComStatus[]): ResumoBoletim {
+   console.log(
+    'DEBUG_PENDENTES',
+    JSON.stringify(
+      pendentes.map((p) => ({
+        _id: p._id,
+        venceHoje: p.venceHoje,
+        tipo_venceHoje: typeof p.venceHoje,
+        validade: p.validade,        
+        data_iso: p.data?.data_iso,
+      }))
+    )
+  );
   const listaVenceHoje = pendentes.filter((item) => item.venceHoje === true);
 
   const listaEmAlerta = pendentes.filter(

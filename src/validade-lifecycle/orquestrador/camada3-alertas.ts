@@ -12,8 +12,8 @@ import { fromZonedTime } from 'date-fns-tz';
 import { startOfDay, format } from 'date-fns';
 import { ValidadeModel } from '../../models/Validade.js';
 import type { IValidade } from '../../types/validade.types.js'; 
-import { calcularStatusValidade } from '../calculo/calculo.js';
 import { obterHojeBrasilia, TIMEZONE_BRASILIA } from '../tempo/tempo.js'
+import { formatarValidadeComStatus } from '../../utils/validade.utils.js';
 
 export async function buscarAlertasPendentes() {
   const hoje = obterHojeBrasilia();
@@ -34,14 +34,11 @@ export async function buscarAlertasPendentes() {
     .sort({ 'data.data_iso': 1 })
     .lean<IValidade[]>();
 
-  // Camada 01 decide quem realmente é alerta agora
-  const pendentes = candidatos.filter((registro) => {
-    const statusReal = calcularStatusValidade(
-      registro.data.data_iso,
-      registro.alerta.dias_antecedencia
-    );
-    return statusReal === 'alerta';
-  });
+   // Camada 01 decide quem é 'alerta' AGORA — uma única vez, via enriquecimento.
+  // O item já sai com `validade` recalculada + `venceHoje` + `dias_restantes`.
+  const pendentes = candidatos
+    .map((registro) => formatarValidadeComStatus(registro))
+    .filter((registro) => registro.validade === 'alerta');
 
   return { pendentes, data_referencia: hojeStr, quantidade: pendentes.length };
 }

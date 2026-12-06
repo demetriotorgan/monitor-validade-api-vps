@@ -51,8 +51,16 @@ export interface IValidade {
   validade: StatusValidade;
   criadoEm?: Date | string;
   atualizadoEm?: Date | string;
-   venceHoje?: boolean;
 }
+
+export interface IValidadeComStatus extends IValidade {
+  dentro_do_periodo_alerta: boolean;
+  data_inicio_alerta: string; // RF-19: YYYY-MM-DD
+  venceHoje: boolean;
+  dias_restantes?: number;
+}
+
+
 
 export interface IValidadeCreationPayload
   extends Omit<IValidade, '_id' | 'criadoEm' | 'atualizadoEm'> { }
@@ -68,12 +76,5 @@ export interface AlterarValidadeBody {
   ml?: IDadosML;
   alerta?: Partial<IAlertaConfig>;
   validade?: 'encerrado';
-}
-
-export interface IValidadeComStatus extends IValidade {  
-  dentro_do_periodo_alerta: boolean;
-  data_inicio_alerta: string; // RF-19: YYYY-MM-DD
-  venceHoje?:boolean;
-   dias_restantes?: number;
 }
 

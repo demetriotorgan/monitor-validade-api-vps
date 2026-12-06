@@ -52,11 +52,3 @@ export function calcularDiasRestantes(data_iso: string): number {
   return differenceInCalendarDays(validade, hoje);
 }
 
-/**
- * Diz se a data já está vencida.
- * Regra congelada: data == hoje já é vencido.
- * O dia da validade conta como vencido para monitoramento.
- */
-export function isDataVencida(data_iso: string): boolean {
-  return calcularDiasRestantes(data_iso) <= 0;
-}

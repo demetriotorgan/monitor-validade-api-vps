@@ -1,5 +1,5 @@
 import type { AxiosInstance } from 'axios';
-import type { IValidade } from '../../types/validade.types.js';
+import type { IValidadeComStatus } from '../../types/validade.types.js';
 import type { EnviadorAlerta, ResultadoEnvio } from './sender.interface.js';
 import { workerLogger } from '../logger.js';
 import { criarWhatsAppClient } from './whatsapp/whatsapp.client.js';
@@ -26,11 +26,10 @@ export class WhatsAppSender implements EnviadorAlerta {
     this.http = clientHttp ?? criarWhatsAppClient();
 
     //fallback
-    this.templateFalhaName = process.env.WHATSAPP_TEMPLATE_FALHA || 'aviso_boletim_indisponivel';
-    this.http = clientHttp ?? criarWhatsAppClient();
+    this.templateFalhaName = process.env.WHATSAPP_TEMPLATE_FALHA || 'aviso_boletim_indisponivel';    
   }
 
-  async enviar(pendentes: IValidade[]): Promise<ResultadoEnvio> {
+  async enviar(pendentes: IValidadeComStatus[]): Promise<ResultadoEnvio> {
     if (pendentes.length === 0) {
       return { sucesso: true, canal: this.canal, totalItens: 0 };
     }

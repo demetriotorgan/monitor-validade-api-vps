@@ -1,12 +1,12 @@
 // src/worker/sender/log.sender.ts
-import type { IValidade } from '../../types/validade.types.js';
+import type { IValidadeComStatus } from '../../types/validade.types.js';
 import type { EnviadorAlerta, ResultadoEnvio } from './sender.interface.js';
 import { workerLogger } from '../logger.js';
 
 export class LogSender implements EnviadorAlerta {
   canal = 'log-vps';
 
-  async enviar(pendentes: IValidade[]): Promise<ResultadoEnvio> {
+  async enviar(pendentes: IValidadeComStatus[]): Promise<ResultadoEnvio> {
     if (pendentes.length === 0) {
       return { sucesso: true, canal: this.canal, totalItens: 0 };
     }
@@ -23,7 +23,9 @@ export class LogSender implements EnviadorAlerta {
         vence_em: pendente.data.data_iso,
         dias_antecedencia: pendente.alerta.dias_antecedencia,
         ultimo_envio_em: pendente.alerta.ultimo_envio_em,
-        canal: this.canal,
+        venceHoje: pendente.venceHoje,
+        tipo_venceHoje: typeof pendente.venceHoje,
+        canal: this.canal
       });
     }
 

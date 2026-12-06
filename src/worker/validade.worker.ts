@@ -1,8 +1,7 @@
 // src/worker/validade.worker.ts
 import { isValidObjectId } from 'mongoose';
 import { buscarAlertasPendentes } from '../validade-lifecycle/orquestrador/camada3-alertas.js';
-import { calcularStatusValidade } from '../validade-lifecycle/calculo/calculo.js';
-import type { IValidade } from '../types/validade.types.js';
+import type {IValidadeComStatus } from '../types/validade.types.js';
 import type { EnviadorAlerta } from './sender/sender.interface.js';
 import { confirmarEnvioAlertaService } from '../services/validade.worker.service.js';
 import { workerLogger } from './logger.js';
@@ -16,6 +15,7 @@ export interface ResultadoRodada {
 }
 
 export async function rodarCicloAlertas(sender: EnviadorAlerta): Promise<ResultadoRodada> {
+
   const { pendentes, data_referencia } = await buscarAlertasPendentes();
 
   if (pendentes.length === 0) {
@@ -23,7 +23,7 @@ export async function rodarCicloAlertas(sender: EnviadorAlerta): Promise<Resulta
     return { total: 0, enviados: 0, falhas: 0, pulados: 0, data_referencia };
   }
 
-  const itensValidos: IValidade[] = [];
+  const itensValidos: IValidadeComStatus[] = [];
   let pulados = 0;
 
   // 1. Pré-validação estrita de cada candidato
@@ -34,17 +34,14 @@ export async function rodarCicloAlertas(sender: EnviadorAlerta): Promise<Resulta
       continue;
     }
 
-    const statusReal = calcularStatusValidade(
-      item.data.data_iso,
-      item.alerta.dias_antecedencia
-    );
-
-    if (statusReal !== 'alerta') {
+    // B2a: o status já é o recalculado pela Camada 3 (via formatarValidadeComStatus).
+    // Sem segunda chamada a calcularStatusValidade — única fonte de verdade.
+    if (item.validade !== 'alerta') {
       pulados++;
       workerLogger.info('PULADO_STATUS_MUDOU', {
         id: String(item._id),
         produto: item.produto,
-        statusReal,
+        statusReal: item.validade,
       });
       continue;
     }

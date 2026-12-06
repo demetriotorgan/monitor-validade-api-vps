@@ -3,7 +3,7 @@
 import { describe, it, beforeEach } from 'node:test';
 import assert from 'node:assert/strict';
 import { WhatsAppSender } from './whatsapp.sender.js';
-import type { IValidade } from '../../types/validade.types.js';
+import type { IValidade, IValidadeComStatus } from '../../types/validade.types.js';
 
 // --- Setup: env fake para não usar o token real ---
 process.env.WHATSAPP_PHONE_NUMBER_ID = '123456789';
@@ -13,8 +13,8 @@ process.env.WHATSAPP_NOME_DESTINATARIO = 'Demetrio';
 process.env.WHATSAPP_TEMPLATE_NAME = 'boletim_validade_diario';
 
 function criarValidade(
-  overrides: Partial<IValidade> & { nome: string }
-): IValidade {
+  overrides: Partial<IValidadeComStatus> & { nome: string }
+): IValidadeComStatus {
   const { nome, ...rest } = overrides;
   return {
     data: {
@@ -34,7 +34,7 @@ function criarValidade(
     validade: 'alerta',
     venceHoje: false,
     ...rest,
-  } as IValidade;
+  } as IValidadeComStatus;
 }
 
 function capturarPayload(sender: WhatsAppSender) {

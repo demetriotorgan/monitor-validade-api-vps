@@ -6,7 +6,7 @@
 // Regra congelada: Front nunca manda validade.
 
 import { calcularStatusValidade } from '../calculo/calculo.js'; 
-import { isDataVencida, calcularDiasRestantes }  from '../tempo/tempo.js'
+import { calcularDiasRestantes }  from '../tempo/tempo.js'
 import type { DecisaoLifecycle, EntradaCriacao} from '../../types/lifecycle.type.js'
 
 /**
