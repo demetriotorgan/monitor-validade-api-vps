@@ -328,4 +328,5 @@ export async function deletarValidade(
   } catch (error) {
     next(error);
   }
-}
+};
+

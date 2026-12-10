@@ -346,4 +346,35 @@ export async function deletarProduto(req: Request, res: Response, next: NextFunc
     } catch (error) {
         next(error);
     }
-}
+};
+
+export const limparTodosProdutos = async (req: Request, res: Response) => {
+  try {
+    const { confirmar } = req.query;
+
+    if (confirmar !== 'APAGAR_TUDO') {
+      return res.status(400).json({
+        sucesso: false,
+        mensagem: 'Confirmação inválida. Use ?confirmar=APAGAR_TUDO para limpar todos os produtos.',
+      });
+    }
+
+    const antes = await ProdutoModel.countDocuments();
+
+    const resultado = await ProdutoModel.deleteMany({});
+
+    return res.status(200).json({
+      sucesso: true,
+      mensagem: 'Todos os produtos foram apagados.',
+      antes,
+      removidos: resultado.deletedCount,
+      restantes: 0,
+    });
+  } catch (error) {
+    console.error('[Admin] Erro ao limpar produtos:', error);
+    return res.status(500).json({
+      sucesso: false,
+      mensagem: 'Erro ao limpar produtos.',
+    });
+  }
+};
